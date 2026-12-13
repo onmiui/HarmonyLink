@@ -1,4 +1,4 @@
-﻿; 鸿蒙星河互联 (HarmonyLink) — Inno Setup 脚本
+; 鸿蒙星河互联 (HarmonyLink) — Inno Setup 脚本
 ; 需要 Inno Setup 6：ISCC.exe HarmonyLink.iss
 ; 源目录：..\app\HarmonyLink\out（构建产物），输出 installer\dist
 #define MyAppName "鸿蒙星河互联"
@@ -15,13 +15,13 @@ CloseApplications=force
 RestartApplications=no
 AppId={{8E2C1F52-4F0B-4C2E-9E43-3E2D8A5C1B77}
 AppName={#MyAppName}
-AppVersion={#MyAppVersion}
+AppVersion=1.2.3
 AppPublisher=鸿蒙星河互联
 DefaultDirName={code:GetDefaultDir}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir={#OutDir}
-OutputBaseFilename={#MyAppId}-{#MyAppVersion}-setup
+OutputBaseFilename=HarmonyLink-1.2.3-setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 PrivilegesRequired=admin
@@ -32,7 +32,7 @@ SetupIconFile=..\app\HarmonyLink\harmonylink.ico
 WizardStyle=modern
 
 [Languages]
-Name: "chinesesimp"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "autostart"; Description: "开机自动启动"; GroupDescription: "附加任务："; Flags: checkedonce
@@ -75,6 +75,7 @@ begin
   else
     Result := 'C:\Program Files\HarmonyLink';
 end;
+
 
 
 

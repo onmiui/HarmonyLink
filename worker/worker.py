@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / 'androp' / 'Sources'
-PYDEPS = Path(os.environ.get('NEKOHUA_PYDEPS') or (ROOT.parent / 'pydeps'))
+PYDEPS = Path(os.environ.get('HARMONYLINK_PYDEPS') or os.environ.get('NEKOHUA_PYDEPS') or (ROOT.parent / 'pydeps'))
 # Shared crypto wheels after own folders; never expose sibling worker folders.
 for p in (str(PYDEPS), str(ROOT), str(SOURCES)):
     if p not in sys.path:
@@ -32,7 +32,7 @@ for p in (str(PYDEPS), str(ROOT), str(SOURCES)):
 PRINT_LOCK = threading.Lock()
 PORT = 5684
 MULTICAST = '224.0.0.1'
-DEBUG = os.environ.get('NEKOHUA_DEBUG', '1') != '0'
+DEBUG = os.environ.get('HARMONYLINK_DEBUG', os.environ.get('NEKOHUA_DEBUG', '0')) != '0'
 KINDS = {'phone': '手机', 'tablet': '平板', 'computer': '电脑'}
 
 
