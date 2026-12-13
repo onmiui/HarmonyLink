@@ -599,6 +599,25 @@ public sealed class MainWindow : Window
 		}
 		BuildRoot();
 		base.Content = root;
+
+		// A second instance (right-click verb) drops file paths in pending.txt; consume them even
+		// when the tray signal is missed.
+		var pendingTimer = DispatcherQueue.CreateTimer();
+		pendingTimer.Interval = TimeSpan.FromMilliseconds(1000);
+		pendingTimer.IsRepeating = true;
+		pendingTimer.Tick += (_, _) =>
+		{
+			try
+			{
+				var staged = PendingFiles.Take();
+				if (staged.Length == 0) return;
+				App.Log("pending: polled " + staged.Length);
+				QueueShellFiles(staged);
+				ShowPopup();
+			}
+			catch (Exception ex) { App.Log("pending: poll " + ex.Message); }
+		};
+		pendingTimer.Start();
 		SetUpWindow();
 		base.Activated += OnActivated;
 		base.Closed += delegate

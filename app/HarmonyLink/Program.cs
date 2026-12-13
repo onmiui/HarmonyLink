@@ -60,7 +60,17 @@ public static class Program
 
                 if (!owned)
                 {
-                    if (shellFiles.Length > 0) PendingFiles.Add(shellFiles);
+                    if (shellFiles.Length > 0)
+                    {
+                        try
+                        {
+                            var qdir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmonyLink");
+                            System.IO.Directory.CreateDirectory(qdir);
+                            System.IO.File.WriteAllLines(System.IO.Path.Combine(qdir, "queue.txt"), shellFiles);
+                            App.Log("queue: wrote " + shellFiles.Length);
+                        }
+                        catch (Exception ex) { App.Log("queue: " + ex.Message); }
+                    }
                     TrayIcon.SignalExisting();
                     return;
                 }
