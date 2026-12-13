@@ -921,6 +921,21 @@ public sealed class MainWindow : Window
 		}
 	}
 
+	public void ConsumeQueue()
+	{
+		try
+		{
+			var qf = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmonyLink", "queue.txt");
+			if (!System.IO.File.Exists(qf)) return;
+			var files = System.IO.File.ReadAllLines(qf);
+			System.IO.File.Delete(qf);
+			if (files.Length == 0) return;
+			App.Log("queue: consumed " + files.Length);
+			QueueShellFiles(files);
+		}
+		catch (Exception ex) { App.Log("queue: consume " + ex.Message); }
+	}
+
 	public void ShowSettings()
 	{
 		ShowPopup();

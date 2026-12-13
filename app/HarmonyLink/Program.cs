@@ -127,7 +127,7 @@ public static class Program
                 tray.OpenRequested += (_, _) => ShowAfterMenu(() => window?.TogglePopup());
                 tray.MenuRequested += (_, _) => window?.ShowTrayMenu();
                 tray.SettingsRequested += (_, _) => ShowAfterMenu(() => window?.ShowSettings());
-                tray.ShowRequested += (_, _) => ShowAfterMenu(() => window?.ShowPopup());
+                tray.ShowRequested += (_, _) => ShowAfterMenu(() => { window?.ConsumeQueue(); window?.ShowPopup(); });
 
                 tray.ExitRequested += (_, _) =>
                 {
