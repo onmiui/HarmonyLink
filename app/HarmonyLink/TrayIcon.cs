@@ -189,6 +189,12 @@ public sealed class TrayIcon : IDisposable
             return IntPtr.Zero;
         }
 
+        if (msg == 0x004A)
+        {
+            OnCopyData(lParam);
+            return IntPtr.Zero;
+        }
+
         if (msg == WM_TRAY)
         {
             // Works for both legacy and NOTIFYICON_VERSION_4 (high word = icon id).
@@ -222,6 +228,52 @@ public sealed class TrayIcon : IDisposable
     }
 
     /// <summary>Asks the already-running instance to show its window (second launch).</summary>
+    /// <summary>Hands a file list to the running instance through WM_COPYDATA.</summary>
+    public static bool PushFiles(string[] files)
+    {
+        var hwnd = FindWindowW("NekoHuaTray", null);
+        if (hwnd == IntPtr.Zero || files.Length == 0) return false;
+        var payload = string.Join("\n", files);
+        var bytes = System.Text.Encoding.Unicode.GetBytes(payload);
+        var buffer = Marshal.AllocHGlobal(bytes.Length + 2);
+        try
+        {
+            Marshal.Copy(bytes, 0, buffer, bytes.Length);
+            Marshal.WriteInt16(buffer, bytes.Length, 0);
+            var data = new CopyData { dwData = 1, cbData = bytes.Length + 2, lpData = buffer };
+            var ptr = Marshal.AllocHGlobal(Marshal.SizeOf<CopyData>());
+            try
+            {
+                Marshal.StructureToPtr(data, ptr, false);
+                return SendMessageW(hwnd, 0x004A, IntPtr.Zero, ptr) != IntPtr.Zero;
+            }
+            finally { Marshal.FreeHGlobal(ptr); }
+        }
+        finally { Marshal.FreeHGlobal(buffer); }
+    }
+
+    private static void OnCopyData(IntPtr lParam)
+    {
+        var data = Marshal.PtrToStructure<CopyData>(lParam);
+        if (data.dwData != 1 || data.lpData == IntPtr.Zero) return;
+        var text = Marshal.PtrToStringUni(data.lpData) ?? "";
+        var files = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        FilesDropped?.Invoke(files);
+    }
+
+    public static event Action<string[]>? FilesDropped;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CopyData
+    {
+        public IntPtr dwData;
+        public int cbData;
+        public IntPtr lpData;
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SendMessageW(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
     public static bool SignalExisting()
     {
         var hwnd = FindWindowW("HarmonyLinkTray", null);

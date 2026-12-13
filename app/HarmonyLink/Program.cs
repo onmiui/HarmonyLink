@@ -71,6 +71,7 @@ public static class Program
                         }
                         catch (Exception ex) { App.Log("queue: " + ex.Message); }
                     }
+                    if (shellFiles.Length > 0) { App.Log("copydata: push " + shellFiles.Length); TrayIcon.PushFiles(shellFiles); }
                     TrayIcon.SignalExisting();
                     return;
                 }
@@ -116,6 +117,12 @@ public static class Program
                 }
                 App.Log("start: window ready");
 
+                TrayIcon.FilesDropped += files => DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() =>
+                {
+                    App.Log("copydata: " + files.Length);
+                    window?.QueueShellFiles(files);
+                    window?.ShowPopup();
+                });
                 tray = new TrayIcon("鸿蒙星河互联");
                 tray.OpenRequested += (_, _) => ShowAfterMenu(() => window?.TogglePopup());
                 tray.MenuRequested += (_, _) => window?.ShowTrayMenu();
