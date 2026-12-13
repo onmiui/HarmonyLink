@@ -1,0 +1,22 @@
+<Project>
+  <!-- The Windows App SDK build targets call Appx/PRI MSBuild tasks that only
+       Visual Studio installs. An unpackaged app does not need them: override
+       the two targets here (Directory.Build.targets imports after package
+       targets, so these definitions win) with plain MSBuild equivalents. -->
+
+  <Target Name="CopyLocalFilesOutputGroup"
+          DependsOnTargets="$(CopyLocalFilesOutputGroupDependsOn)"
+          Returns="@(CopyLocalFilesOutputGroupOutput)">
+    <ItemGroup>
+      <CopyLocalFilesOutputGroupOutput Include="@(ReferenceCopyLocalPaths)">
+        <TargetPath>%(ReferenceCopyLocalPaths.DestinationSubDirectory)%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)</TargetPath>
+      </CopyLocalFilesOutputGroupOutput>
+    </ItemGroup>
+  </Target>
+
+  <!-- PRI payload copying is only needed for packaged (MSIX) apps. -->
+  <Target Name="AddPriPayloadFilesToCopyToOutputDirectoryItems" />
+
+  <!-- Assembles the MSIX payload; an unpackaged app has no package layout. -->
+  <Target Name="GetMrtPackagingOutputs" Returns="@(PackagingOutputs)" />
+</Project>
