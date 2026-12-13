@@ -1,0 +1,25 @@
+# build output
+app/HarmonyLink/out/
+app/HarmonyLink/bin/
+app/HarmonyLink/obj/
+*.user
+*.suo
+
+# installer build products (keep the .iss, ignore the compiled setup)
+installer/dist/
+!installer/dist/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+vendor/py/
+.python-embed/
+
+# tooling cache
+.tools/
+.tmp/
+
+# logs
+startup.log
+*.log
