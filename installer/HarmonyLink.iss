@@ -15,13 +15,13 @@ CloseApplications=force
 RestartApplications=no
 AppId={{8E2C1F52-4F0B-4C2E-9E43-3E2D8A5C1B77}
 AppName={#MyAppName}
-AppVersion=1.2.3
+AppVersion=1.2.4
 AppPublisher=鸿蒙星河互联
 DefaultDirName={code:GetDefaultDir}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir={#OutDir}
-OutputBaseFilename=HarmonyLink-1.2.3-setup
+OutputBaseFilename=HarmonyLink-1.2.4-setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 PrivilegesRequired=admin
@@ -32,7 +32,7 @@ SetupIconFile=..\app\HarmonyLink\harmonylink.ico
 WizardStyle=modern
 
 [Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "chinesesimplified"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 
 [Tasks]
 Name: "autostart"; Description: "开机自动启动"; GroupDescription: "附加任务："; Flags: checkedonce
@@ -42,6 +42,8 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Excludes: "__pycache__, *.pyc"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
+Name: "{userappdata}\\Microsoft\\Windows\\SendTo\\鸿蒙星河互联.lnk"; Filename: "{app}\\HarmonyLink.exe"
+
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
 Name: "{group}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon

@@ -2929,4 +2929,26 @@ public sealed class MainWindow : Window
 
 	[DllImport("dwmapi.dll")]
 	private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
+
+    /// <summary>Files handed over by the Explorer verb ("发送到鸿蒙星河互联").</summary>
+    public void QueueShellFiles(System.Collections.Generic.IEnumerable<string> files)
+    {
+        var added = 0;
+        foreach (var f in files)
+        {
+            try
+            {
+                var full = System.IO.Path.GetFullPath(f);
+                if (!System.IO.File.Exists(full) || pending.Contains(full)) continue;
+                pending.Add(full);
+                added++;
+            }
+            catch (Exception ex)
+            {
+                App.Log("shell: " + ex.Message);
+            }
+        }
+
+        if (added > 0) RefreshChips();
+    }
 }

@@ -91,6 +91,15 @@ public static class Program
                 App.Log("app: build 110 (standalone cards)");
                 App.Log("start: " + Integrity.Describe());
                 window = new MainWindow();
+                var shellFiles = Array.FindAll(args, System.IO.File.Exists);
+                if (shellFiles.Length > 0)
+                {
+                    queue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+                    {
+                        window?.QueueShellFiles(shellFiles);
+                        window?.ShowPopup();
+                    });
+                }
                 App.Log("start: window ready");
 
                 tray = new TrayIcon("鸿蒙星河互联");
