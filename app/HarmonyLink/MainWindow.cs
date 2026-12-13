@@ -610,7 +610,9 @@ public sealed class MainWindow : Window
 		{
 			try
 			{
-				var staged = PendingFiles.Take();
+				var qf = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "HarmonyLink", "queue.txt");
+				var staged = System.IO.File.Exists(qf) ? System.IO.File.ReadAllLines(qf) : Array.Empty<string>();
+				if (System.IO.File.Exists(qf)) System.IO.File.Delete(qf);
 				if (staged.Length == 0) return;
 				App.Log("pending: polled " + staged.Length);
 				QueueShellFiles(staged);
