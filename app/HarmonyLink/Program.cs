@@ -60,6 +60,7 @@ public static class Program
 
                 if (!owned)
                 {
+                    if (shellFiles.Length > 0) PendingFiles.Add(shellFiles);
                     TrayIcon.SignalExisting();
                     return;
                 }
