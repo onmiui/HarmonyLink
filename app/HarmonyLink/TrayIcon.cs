@@ -264,6 +264,17 @@ public sealed class TrayIcon : IDisposable
     public static event Action<string[]>? FilesDropped;
 
     [StructLayout(LayoutKind.Sequential)]
+    private struct ChangeFilter
+    {
+        public uint cbSize;
+        public uint dwMessage;
+        public uint dwAction;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool ChangeWindowMessageFilterEx(IntPtr hwnd, uint message, uint action, ref ChangeFilter filter);
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct CopyData
     {
         public IntPtr dwData;
