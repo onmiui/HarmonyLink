@@ -564,6 +564,7 @@ public sealed class MainWindow : Window
 	private Microsoft.UI.Dispatching.DispatcherQueueTimer? awayTimer;
 
 	private DateTime popupShownAt;
+	private DateTime pendingGraceUntil;
 
 	private int awayMisses;
 
@@ -613,6 +614,8 @@ public sealed class MainWindow : Window
 				if (staged.Length == 0) return;
 				App.Log("pending: polled " + staged.Length);
 				QueueShellFiles(staged);
+				pendingGraceUntil = DateTime.UtcNow.AddMilliseconds(1200);
+				App.Log("popup: pending grace");
 				ShowPopup();
 			}
 			catch (Exception ex) { App.Log("pending: poll " + ex.Message); }
@@ -976,6 +979,7 @@ public sealed class MainWindow : Window
 			leftWasDown = true;
 			if (!CursorInWindow())
 			{
+				if (DateTime.UtcNow < pendingGraceUntil) return;
 				App.Log("popup: click-away hide");
 				HidePopup();
 			}
