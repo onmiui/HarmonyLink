@@ -2,7 +2,7 @@
 ; 需要 Inno Setup 6：ISCC.exe HarmonyLink.iss
 ; 源目录：..\app\HarmonyLink\out（构建产物），输出 installer\dist
 #define MyAppName "鸿蒙星河互联"
-#define MyAppVersion "1.2.2"
+#define MyAppVersion "1.2.5"
 #define MyAppExe "HarmonyLink.exe"
 #define MyAppId "HarmonyLink"
 #define BuildDir "..\app\HarmonyLink\out"
@@ -15,13 +15,13 @@ CloseApplications=force
 RestartApplications=no
 AppId={{8E2C1F52-4F0B-4C2E-9E43-3E2D8A5C1B77}
 AppName={#MyAppName}
-AppVersion=1.2.4
+AppVersion={#MyAppVersion}
 AppPublisher=鸿蒙星河互联
 DefaultDirName={code:GetDefaultDir}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 OutputDir={#OutDir}
-OutputBaseFilename=HarmonyLink-1.2.4-setup
+OutputBaseFilename=HarmonyLink-{#MyAppVersion}-setup
 Compression=lzma2/ultra64
 SolidCompression=yes
 PrivilegesRequired=admin
@@ -42,7 +42,6 @@ Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: 
 Source: "{#BuildDir}\*"; DestDir: "{app}"; Excludes: "__pycache__, *.pyc"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{userappdata}\\Microsoft\\Windows\\SendTo\\鸿蒙星河互联.lnk"; Filename: "{app}\\HarmonyLink.exe"
 
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"
 Name: "{group}\卸载 {#MyAppName}"; Filename: "{uninstallexe}"
@@ -54,7 +53,9 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""{
 Filename: "{app}\{#MyAppExe}"; Parameters: "--background"; Flags: nowait postinstall skipifsilent
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#MyAppId}"; ValueData: """{app}\{#MyAppExe}"" --background"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Classes\*\shell\HarmonyLink"; ValueType: string; ValueName: ""; ValueData: "发送到鸿蒙星河互联"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\*\shell\HarmonyLink"; ValueType: string; ValueName: "Icon"; ValueData: "{app}\HarmonyLink.exe,0"
+Root: HKCU; Subkey: "Software\Classes\*\shell\HarmonyLink\command"; ValueType: string; ValueName: ""; ValueData: """{app}\HarmonyLink.exe"" ""%1"""
 
 [UninstallRun]
 Filename: "{cmd}"; Parameters: "/c taskkill /IM HarmonyLink.exe /F >nul 2>&1"; Flags: runhidden; RunOnceId: KillApp
