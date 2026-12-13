@@ -2,7 +2,7 @@
 ; 需要 Inno Setup 6：ISCC.exe HarmonyLink.iss
 ; 源目录：..\app\HarmonyLink\out（构建产物），输出 installer\dist
 #define MyAppName "鸿蒙星河互联"
-#define MyAppVersion "1.2.5"
+#define MyAppVersion "1.2.6"
 #define MyAppExe "HarmonyLink.exe"
 #define MyAppId "HarmonyLink"
 #define BuildDir "..\app\HarmonyLink\out"

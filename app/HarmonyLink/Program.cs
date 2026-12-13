@@ -16,6 +16,9 @@ public static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        // Files dropped on us by the Explorer verb / SendTo arrive as plain arguments; capture
+        // them before the single-instance check so a running copy can pick them up.
+        var shellFiles = Array.FindAll(args, System.IO.File.Exists);
         if (Array.Exists(args, a => a.Equals("--dialogtest", StringComparison.OrdinalIgnoreCase)))
         {
             App.Log("dialogtest: start");
@@ -91,7 +94,7 @@ public static class Program
                 App.Log("app: build 110 (standalone cards)");
                 App.Log("start: " + Integrity.Describe());
                 window = new MainWindow();
-                var shellFiles = Array.FindAll(args, System.IO.File.Exists);
+                shellFiles = Array.FindAll(args, System.IO.File.Exists);
                 if (shellFiles.Length > 0)
                 {
                     queue.TryEnqueue(DispatcherQueuePriority.Low, () =>
@@ -172,5 +175,44 @@ public static class Program
             show();
         };
         timer.Start();
+    }
+}
+
+/// <summary>
+/// Hand-off for "open with HarmonyLink" while a copy is already in the tray: the second process
+/// cannot talk to the XAML window, so it drops paths here and the running one picks them up.
+/// </summary>
+internal static class PendingFiles
+{
+    private static string PathFile => System.IO.Path.Combine(SettingsStore.Folder, "pending.txt");
+
+    public static void Add(System.Collections.Generic.IEnumerable<string> files)
+    {
+        try
+        {
+            System.IO.Directory.CreateDirectory(SettingsStore.Folder);
+            System.IO.File.AppendAllLines(PathFile, files);
+        }
+        catch (Exception ex)
+        {
+            App.Log("pending: " + ex.Message);
+        }
+    }
+
+    public static string[] Take()
+    {
+        try
+        {
+            var file = PathFile;
+            if (!System.IO.File.Exists(file)) return Array.Empty<string>();
+            var lines = System.IO.File.ReadAllLines(file);
+            System.IO.File.Delete(file);
+            return lines;
+        }
+        catch (Exception ex)
+        {
+            App.Log("pending: " + ex.Message);
+            return Array.Empty<string>();
+        }
     }
 }
